@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HabitTracker.Models;
 using HabitTracker.Services;
@@ -19,14 +19,14 @@ namespace HabitTracker.ViewModels
 
         public ObservableCollection<Category> Categories { get; } = new();
 
-        [ObservableProperty] private string _newCategoryName;
-        [ObservableProperty] private Category _selectedCategory;
+        [ObservableProperty] private string _newCategoryName = string.Empty;
+        [ObservableProperty] private Category? _selectedCategory;
         [ObservableProperty] private string _newCategoryColor = "#28a745"; // По умолчанию зеленый
 
         public ManageCategoriesViewModel()
         {
             _categoryService = App.ServiceProvider.GetRequiredService<CategoryService>();
-            _userId = AppState.CurrentUser.UserId;
+            _userId = AppState.CurrentUser?.UserId ?? 0;
 
             LoadCategories();
         }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -103,6 +103,9 @@ namespace HabitTracker.Models
 
         public User? User { get; set; }
         public List<Habit> Habits { get; set; } = new();
+
+        /// <summary>Имя категории для отображения в списках и ComboBox.</summary>
+        public override string ToString() => Name;
     }
 
     /// <summary>
@@ -192,6 +195,32 @@ namespace HabitTracker.Models
         public string Name { get; set; } = string.Empty;
 
         public List<Habit> Habits { get; set; } = new();
+    }
+
+    /// <summary>
+    /// Отметка о выполнении привычки за конкретный день.
+    /// </summary>
+    [Table("HABIT_LOG")]
+    public class HabitLog
+    {
+        [Key]
+        [Column("log_id")]
+        public long LogId { get; set; }
+
+        [Column("habit_id")]
+        public long HabitId { get; set; }
+
+        [Column("log_date")]
+        public DateTime LogDate { get; set; }
+
+        [Column("value")]
+        public decimal? Value { get; set; }
+
+        [Column("created_at")]
+        public DateTime CreatedAt { get; set; }
+
+        // Навигационное свойство
+        public Habit? Habit { get; set; }
     }
 
     /// <summary>

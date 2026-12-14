@@ -1,58 +1,100 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using HabitTracker.Facades;
 using HabitTracker.Models;
-using HabitTracker.Services;
-using Microsoft.Extensions.DependencyInjection;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace HabitTracker.ViewModels
 {
+    /// <summary>
+    /// Модель представления окна входа/регистрации.
+    /// </summary>
     public partial class LoginViewModel : ObservableObject
     {
-        private readonly UserService _userService;
-        private readonly Action<User> _onLoginSuccess; // Делегат для перехода на главное окно
+        private readonly AppFacade _facade;
 
-        [ObservableProperty] private string _loginEmail;
-        [ObservableProperty] private string _loginPassword;
+        [ObservableProperty]
+        private string _email = "";
 
-        [ObservableProperty] private string _regUsername;
-        [ObservableProperty] private string _regEmail;
-        [ObservableProperty] private string _regPassword;
+        [ObservableProperty]
+        private string _password = "";
 
-        public LoginViewModel()
+        [ObservableProperty]
+        private string _confirmPassword = "";
+
+        [ObservableProperty]
+        private string _username = "";
+
+        [ObservableProperty]
+        private string _errorMessage = "";
+
+        [ObservableProperty]
+        private bool _isRegisterMode;
+
+        /// <summary>View подписывается на это событие для закрытия окна входа.</summary>
+        public event Action<User>? LoginSucceeded;
+
+        public LoginViewModel(AppFacade facade)
         {
-            _userService = App.ServiceProvider.GetRequiredService<UserService>();
+            _facade = facade;
         }
 
+        /// <summary>Переключение между входом и регистрацией.</summary>
         [RelayCommand]
-        private void Login()
+        private void ToggleMode()
         {
-            if (string.IsNullOrWhiteSpace(LoginEmail) || string.IsNullOrWhiteSpace(LoginPassword)) return;
-
-            var user = _userService.Login(LoginEmail, LoginPassword);
-            if (user != null)
-                _onLoginSuccess(user);
-            else
-                System.Windows.MessageBox.Show("Неверный Email или пароль!");
+            IsRegisterMode = !IsRegisterMode;
+            ErrorMessage = "";
         }
 
+        /// <summary>Выполняет вход или регистрацию.</summary>
         [RelayCommand]
-        private void Register()
+        private void Submit()
         {
-            if (string.IsNullOrWhiteSpace(RegUsername) || string.IsNullOrWhiteSpace(RegEmail) || string.IsNullOrWhiteSpace(RegPassword)) return;
+            ErrorMessage = "";
 
-            if (_userService.Register(RegUsername, RegEmail, RegPassword, out var newUser))
+            if (string.IsNullOrWhiteSpace(Email) || string.IsNullOrWhiteSpace(Password))
             {
-                System.Windows.MessageBox.Show("Регистрация успешна!");
-                _onLoginSuccess(newUser!);
+                ErrorMessage = "Заполните email и пароль.";
+                return;
+            }
+
+            if (IsRegisterMode)
+            {
+                if (!Email.Contains('@'))
+                {
+                    ErrorMessage = "Введите корректный email.";
+                    return;
+                }
+                if (Password != ConfirmPassword)
+                {
+                    ErrorMessage = "Пароли не совпадают.";
+                    return;
+                }
+                if (string.IsNullOrWhiteSpace(Username))
+                {
+                    ErrorMessage = "Укажите имя пользователя.";
+                    return;
+                }
+
+                if (!_facade.Register(Username, Email, Password, out var newUser) || newUser == null)
+                {
+                    ErrorMessage = "Ошибка регистрации. Возможно, email уже используется.";
+                    return;
+                }
+
+                LoginSucceeded?.Invoke(newUser);
             }
             else
             {
-                System.Windows.MessageBox.Show("Пользователь с таким Email уже существует!");
+                var user = _facade.Login(Email, Password);
+                if (user == null)
+                {
+                    ErrorMessage = "Неверный email или пароль.";
+                    return;
+                }
+
+                LoginSucceeded?.Invoke(user);
             }
         }
     }

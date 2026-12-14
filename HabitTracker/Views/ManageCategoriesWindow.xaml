@@ -1,4 +1,4 @@
-﻿<Window x:Class="HabitTracker.Views.ManageCategoriesWindow"
+<Window x:Class="HabitTracker.Views.ManageCategoriesWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Управление категориями" Height="400" Width="400" 
@@ -9,17 +9,30 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
+        <!-- Панель добавления новой категории -->
         <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-            <TextBox x:Name="TxtNewCategory" Width="150" Height="30" VerticalContentAlignment="Center" Padding="5" Margin="0,0,10,0"/>
-            <ComboBox x:Name="CmbColor" Width="100" Height="30" Margin="0,0,10,0">
+            <TextBox Width="150" Height="30" VerticalContentAlignment="Center" Padding="5" Margin="0,0,10,0"
+                     Text="{Binding NewCategoryName, UpdateSourceTrigger=PropertyChanged}"/>
+            <ComboBox Width="100" Height="30" Margin="0,0,10,0"
+                      SelectedValue="{Binding NewCategoryColor}" SelectedValuePath="Tag">
                 <ComboBoxItem Content="Красный" Tag="#dc3545"/>
                 <ComboBoxItem Content="Зеленый" Tag="#28a745" IsSelected="True"/>
                 <ComboBoxItem Content="Синий" Tag="#0078D7"/>
                 <ComboBoxItem Content="Желтый" Tag="#ffc107"/>
             </ComboBox>
-            <Button Content="Добавить" Width="100" Height="30" Background="#28a745" Foreground="White" BorderThickness="0" Click="BtnAddCategory_Click"/>
+            <Button Content="Добавить" Width="100" Height="30" Background="#28a745" Foreground="White" BorderThickness="0"
+                    Command="{Binding AddCategoryCommand}"/>
         </StackPanel>
 
-        <ListBox x:Name="LstCategories" Grid.Row="1" Background="White" BorderThickness="0" DisplayMemberPath="."/>
+        <!-- Список категорий -->
+        <ListBox Grid.Row="1" Background="White" BorderThickness="0"
+                 ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"
+                 DisplayMemberPath="Name">
+            <ListBox.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Удалить категорию" Command="{Binding DeleteCategoryCommand}"/>
+                </ContextMenu>
+            </ListBox.ContextMenu>
+        </ListBox>
     </Grid>
 </Window>

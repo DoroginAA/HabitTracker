@@ -1,9 +1,12 @@
-﻿<Application x:Class="HabitTracker.App"
+<Application x:Class="HabitTracker.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:HabitTracker"
-             StartupUri="Views/LoginWindow.xaml">
+             xmlns:local="clr-namespace:HabitTracker">
     <Application.Resources>
-         
+        <!-- Цвета интерфейса: ThemeManager подменяет их при переключении темы -->
+        <SolidColorBrush x:Key="SurfaceBrush" Color="White"/>
+        <SolidColorBrush x:Key="WindowBgBrush" Color="#f4f5f7"/>
+        <SolidColorBrush x:Key="TextBrush" Color="#222222"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="Gray"/>
     </Application.Resources>
 </Application>
