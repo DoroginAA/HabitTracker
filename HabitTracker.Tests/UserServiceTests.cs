@@ -7,27 +7,27 @@ namespace HabitTracker.Tests
 {
     /// <summary>
     /// Тесты сервиса пользователей: регистрация, вход, настройки.
-    /// Сервис сам создаёт контекст с базой SQLite в рабочей папке теста —
-    /// для тестов это отдельный файл habit_tracker.db в bin, что нас устраивает.
+    /// Контекст подменяется на тестовую базу PostgreSQL habit_tracker_test,
+    /// чтобы тесты не трогали боевую базу приложения.
     /// </summary>
     [TestClass]
     public class UserServiceTests : IDisposable
     {
         private readonly UserService _userService = new();
-        private const string TestDbPath = "habit_tracker.db";
+        private const string TestConnectionString =
+            "Host=localhost;Port=12345;Database=habit_tracker_test;Username=postgres;Password=postgres";
 
         public UserServiceTests()
         {
+            // Все тесты работают в тестовой базе — переключая строку подключения
+            AppDbContext.ConnectionString = TestConnectionString;
+
             // Сервис создаёт контекст сам, поэтому схему базы создаём здесь же.
-            // EnsureCreated создаст все таблицы, если файла ещё нет.
+            // EnsureCreated создаст все таблицы, если базы ещё нет.
             using (var context = new AppDbContext())
             {
                 context.Database.EnsureCreated();
             }
-
-            // Пул соединений SQLite держит файл открытым — сбрасываем его,
-            // иначе не получится очистить базу между тестами
-            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
 
             // Чистим данные перед каждым тестом — так тесты не зависят друг от друга
             using (var context = new AppDbContext())
@@ -47,7 +47,6 @@ namespace HabitTracker.Tests
                 context.UserSettings.RemoveRange(context.UserSettings);
                 context.SaveChanges();
             }
-            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         }
 
         [TestMethod]

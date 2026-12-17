@@ -109,10 +109,18 @@ namespace HabitTracker.ViewModels
         private void LoadCategories()
         {
             var categories = _facade.GetUserCategories(CurrentUser.UserId);
+
+            // Очистка списка сбрасывает SelectedItem у ComboBox — запоминаем выбор,
+            // чтобы после перезагрузки фильтра он не оставался пустым
+            var previous = SelectedFilter;
             FilterOptions.Clear();
             FilterOptions.Add("Все");
             foreach (var cat in categories)
                 FilterOptions.Add(cat.Name);
+
+            // Восстанавливаем выбор: если такой категории больше нет — возвращаемся к «Все»
+            if (string.IsNullOrEmpty(previous) || !FilterOptions.Contains(previous))
+                SelectedFilter = "Все";
         }
 
         /// <summary>

@@ -10,6 +10,8 @@
     <Window.Resources>
         <!-- Конвертер hex-цвета категории в кисть (для точки-маркера) -->
         <helpers:StringToBrushConverter x:Key="StringToBrush"/>
+        <!-- Конвертер номера вкладки в Visibility (навигация через сайдбар) -->
+        <helpers:TabIndexToVisibilityConverter x:Key="IdxToVis"/>
 
         <Style x:Key="MenuButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
@@ -27,22 +29,7 @@
             </Style.Triggers>
         </Style>
 
-        <!-- Стиль для выпадающих списков -->
-        <Style TargetType="ComboBoxItem">
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="Foreground" Value="Black"/>
-            <Setter Property="Padding" Value="10,5"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#0078D7"/>
-                    <Setter Property="Foreground" Value="White"/>
-                </Trigger>
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#005A9E"/>
-                    <Setter Property="Foreground" Value="White"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
+        <!-- Элементы выпадающих списков стилизуются в App.xaml (единый стиль на всё приложение) -->
 
         <!-- Шаблон строки привычки -->
         <DataTemplate x:Key="HabitItemTemplate">
@@ -63,9 +50,20 @@
                             <TextBlock Text="{Binding CategoryName}" Foreground="{DynamicResource MutedBrush}" FontSize="12"/>
                             <TextBlock Text=" · " Foreground="{DynamicResource MutedBrush}"/>
                             <TextBlock Text="{Binding TypeName}" Foreground="{DynamicResource MutedBrush}" FontSize="12"/>
+                            <TextBlock Text=" · " Foreground="{DynamicResource MutedBrush}"/>
+                            <TextBlock Text="{Binding FrequencyText}" Foreground="{DynamicResource MutedBrush}" FontSize="12"/>
                         </StackPanel>
-                        <TextBlock Text="{Binding StreakText}" Foreground="#dc3545" FontSize="12" Margin="0,3,0,0"/>
-                        <TextBlock Text="{Binding ProgressText}" Foreground="#0078D7" FontSize="12"/>
+                        <!-- Прогресс-бар выполнения привычки -->
+                        <ProgressBar Value="{Binding ProgressValue}" Maximum="100" Height="6" Margin="0,8,0,0"
+                                     Foreground="#0078D7" Background="{DynamicResource MutedBrush}" BorderThickness="0"/>
+                        <!-- Статистические чипы: серия, рекорд, отметки, последняя дата, процент -->
+                        <WrapPanel Margin="0,6,0,0">
+                            <TextBlock Text="{Binding StreakText}" Foreground="#dc3545" FontSize="12" Margin="0,0,12,0"/>
+                            <TextBlock Text="{Binding MaxStreakText}" Foreground="#dc3545" FontSize="12" Margin="0,0,12,0"/>
+                            <TextBlock Text="{Binding CompletionsText}" Foreground="#28a745" FontSize="12" Margin="0,0,12,0"/>
+                            <TextBlock Text="{Binding LastLogText}" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,0,12,0"/>
+                            <TextBlock Text="{Binding ProgressText}" Foreground="#0078D7" FontSize="12"/>
+                        </WrapPanel>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                         <CheckBox Content="✓" IsChecked="{Binding IsCompletedToday}" 
@@ -132,13 +130,12 @@
             </Grid>
         </Border>
 
-        <!-- Основной контент -->
-        <TabControl x:Name="MainTabControl" Grid.Column="1" Background="Transparent" BorderThickness="0" Margin="20"
-                    SelectedIndex="{Binding SelectedTabIndex}">
-            <!-- ЭКСПЕРИМЕНТ: шаблон отключён -->
+        <!-- Основной контент: вместо TabControl — панели, переключаемые
+             свойством SelectedTabIndex; навигация только через сайдбар -->
+        <Grid Grid.Column="1" Margin="20">
 
-            <!-- Вкладка привычки -->
-            <TabItem Header="Привычки">
+            <!-- Раздел: Мои привычки -->
+            <Grid Visibility="{Binding SelectedTabIndex, Converter={StaticResource IdxToVis}, ConverterParameter=0}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -173,10 +170,10 @@
                                        ItemTemplate="{StaticResource HabitItemTemplate}"/>
                     </ScrollViewer>
                 </Grid>
-            </TabItem>
+            </Grid>
 
-            <!-- Вкладка статистика -->
-            <TabItem Header="Статистика">
+            <!-- Раздел: Статистика -->
+            <Grid Visibility="{Binding SelectedTabIndex, Converter={StaticResource IdxToVis}, ConverterParameter=1}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <UniformGrid Columns="3" Margin="0,0,0,20">
@@ -222,10 +219,10 @@
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
-            </TabItem>
+            </Grid>
 
-            <!-- Вкладка архив -->
-            <TabItem Header="Архив">
+            <!-- Раздел: Архив -->
+            <Grid Visibility="{Binding SelectedTabIndex, Converter={StaticResource IdxToVis}, ConverterParameter=2}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -241,10 +238,10 @@
                                        ItemTemplate="{StaticResource HabitItemTemplate}"/>
                     </ScrollViewer>
                 </Grid>
-            </TabItem>
+            </Grid>
 
-            <!-- Вкладка настройки -->
-            <TabItem Header="Настройки">
+            <!-- Раздел: Настройки -->
+            <Grid Visibility="{Binding SelectedTabIndex, Converter={StaticResource IdxToVis}, ConverterParameter=3}">
                 <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="20">
                     <StackPanel>
                         <TextBlock Text="Настройки приложения" FontSize="20" FontWeight="Bold" Margin="0,0,0,20"/>
@@ -263,10 +260,10 @@
                         </StackPanel>
                     </StackPanel>
                 </Border>
-            </TabItem>
+            </Grid>
 
-            <!-- Вкладка о программе -->
-            <TabItem Header="О программе">
+            <!-- Раздел: О программе -->
+            <Grid Visibility="{Binding SelectedTabIndex, Converter={StaticResource IdxToVis}, ConverterParameter=4}">
                 <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="20">
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                         <TextBlock Text="Курсовой проект" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center"/>
@@ -275,10 +272,10 @@
                         <TextBlock Text="Группа: 3пк1" Margin="0,5,0,0" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Border>
-            </TabItem>
+            </Grid>
 
-            <!-- Вкладка профиль -->
-            <TabItem Header="Профиль">
+            <!-- Раздел: Профиль -->
+            <Grid Visibility="{Binding SelectedTabIndex, Converter={StaticResource IdxToVis}, ConverterParameter=5}">
                 <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="30">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                         <TextBlock Text="Профиль пользователя" FontSize="24" FontWeight="Bold" Margin="0,0,0,30" HorizontalAlignment="Center"/>
@@ -310,7 +307,7 @@
                         <TextBlock Text="Статус: В сети" FontSize="14" Foreground="#28a745" FontWeight="Bold" Margin="0,0,0,0" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Border>
-            </TabItem>
-        </TabControl>
+            </Grid>
+        </Grid>
     </Grid>
 </Window>

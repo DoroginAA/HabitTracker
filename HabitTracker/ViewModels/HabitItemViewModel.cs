@@ -58,6 +58,9 @@ namespace HabitTracker.ViewModels
         /// <summary>Тип привычки (Полезная/Вредная).</summary>
         public string TypeName => Habit.HabitTypeId == 2 ? "Вредная" : "Полезная";
 
+        /// <summary>Периодичность привычки (справочник FREQUENCY_TYPES).</summary>
+        public string FrequencyText => Habit.FrequencyTypeId == 2 ? "🔁 Еженедельно" : "🔁 Ежедневно";
+
         /// <summary>Отметка «выполнено сегодня».</summary>
         [ObservableProperty]
         private bool _isCompletedToday;
@@ -69,6 +72,22 @@ namespace HabitTracker.ViewModels
         /// <summary>Текст про процент выполнения.</summary>
         [ObservableProperty]
         private string _progressText = "";
+
+        /// <summary>Значение прогресс-баракарточки (0–100).</summary>
+        [ObservableProperty]
+        private double _progressValue;
+
+        /// <summary>Максимальная серия за всю историю привычки.</summary>
+        [ObservableProperty]
+        private string _maxStreakText = "🏆 Рекорд: 0";
+
+        /// <summary>Общее количество отметок о выполнении.</summary>
+        [ObservableProperty]
+        private string _completionsText = "✔ Отметок: 0";
+
+        /// <summary>Дата последней отметки о выполнении.</summary>
+        [ObservableProperty]
+        private string _lastLogText = "📅 Отметок пока нет";
 
         /// <summary>Надпись кнопки архивации зависит от текущего статуса.</summary>
         public string ArchiveButtonText => Habit.StatusId == 1 ? "🗄 В архив" : "↩ Вернуть";
@@ -88,6 +107,14 @@ namespace HabitTracker.ViewModels
 
             var percent = StatisticsService.CompletionPercent(dates, Habit.StartDate, today);
             ProgressText = $"Выполнение: {percent}%";
+
+            // Данные для информативной карточки: прогресс-бар и статистические чипы
+            ProgressValue = percent;
+            MaxStreakText = $"🏆 Рекорд: {StatisticsService.MaxStreak(dates)} дн.";
+            CompletionsText = $"✔ Отметок: {dates.Count}";
+            LastLogText = dates.Count > 0
+                ? $"📅 Последняя: {dates.Max():dd.MM.yyyy}"
+                : "📅 Отметок пока нет";
         }
 
         /// <summary>Отметить/снять выполнение за сегодня.</summary>

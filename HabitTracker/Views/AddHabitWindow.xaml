@@ -4,11 +4,13 @@
         xmlns:sys="clr-namespace:System;assembly=mscorlib"
         xmlns:helpers="clr-namespace:HabitTracker.Helpers"
         Title="Создание привычки" Height="700" Width="400" 
-        WindowStartupLocation="CenterOwner" Background="#f4f5f7">
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource WindowBgBrush}">
     <Window.Resources>
         <helpers:StringToBrushConverter x:Key="StringToBrush"/>
+        <!-- Поля ввода и списки стилизуются в App.xaml (единый стиль на всё приложение) -->
     </Window.Resources>
-    <Grid Margin="20">
+    <!-- TextElement.Foreground наследуется всем содержимым окна — текст следует за темой -->
+    <Grid Margin="20" TextElement.Foreground="{DynamicResource TextBrush}">
         <StackPanel>
             <TextBlock Text="Название:" Margin="0,0,0,5"/>
             <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Height="30" VerticalContentAlignment="Center" Margin="0,0,0,15"/>

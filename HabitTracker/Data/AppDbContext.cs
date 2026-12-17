@@ -4,10 +4,16 @@ using HabitTracker.Models;
 namespace HabitTracker.Data
 {
     /// <summary>
-    /// Контекст базы данных (EF Core + SQLite).
+    /// Контекст базы данных (EF Core + PostgreSQL).
     /// </summary>
     public class AppDbContext : DbContext
     {
+        /// <summary>
+        /// Строка подключения к PostgreSQL. Приложение работает в боевой базе,
+        /// тесты подменяют её на habit_tracker_test.
+        /// </summary>
+        public static string ConnectionString { get; set; } =
+            "Host=localhost;Port=12345;Database=habit_tracker;Username=postgres;Password=postgres";
         public DbSet<User> Users { get; set; }
         public DbSet<Habit> Habits { get; set; }
         public DbSet<UserSetting> UserSettings { get; set; }
@@ -27,11 +33,29 @@ namespace HabitTracker.Data
         {
         }
 
+        /// <summary>
+        /// PostgreSQL хранит все DateTime как timestamp without time zone —
+        /// иначе Npgsql требует от локального времени приведения к UTC и роняет SaveChanges.
+        /// </summary>
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+            {
+                foreach (var property in entityType.GetProperties())
+                {
+                    if (property.ClrType == typeof(DateTime) || property.ClrType == typeof(DateTime?))
+                    {
+                        property.SetColumnType("timestamp without time zone");
+                    }
+                }
+            }
+        }
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             if (!optionsBuilder.IsConfigured)
             {
-                optionsBuilder.UseSqlite("Data Source=habit_tracker.db");
+                optionsBuilder.UseNpgsql(ConnectionString);
             }
         }
     }

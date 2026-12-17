@@ -6,7 +6,6 @@ using HabitTracker.Repositories;
 using HabitTracker.Services;
 using HabitTracker.ViewModels;
 using HabitTracker.Views;
-using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Linq;
@@ -120,7 +119,6 @@ namespace HabitTracker
                     }
                 }
 
-                EnsureHabitLogTable();
                 return true;
             }
             catch (Exception ex)
@@ -130,33 +128,5 @@ namespace HabitTracker
             }
         }
 
-        /// <summary>
-        /// Миграция на лету: добавляет таблицу HABIT_LOG в существующую БД,
-        /// если она была создана старой версией приложения.
-        /// </summary>
-        private static void EnsureHabitLogTable()
-        {
-            using var connection = new SqliteConnection("Data Source=habit_tracker.db");
-            connection.Open();
-
-            using var checkCmd = connection.CreateCommand();
-            checkCmd.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='HABIT_LOG'";
-            var exists = (long)checkCmd.ExecuteScalar()! > 0;
-
-            if (!exists)
-            {
-                using var createCmd = connection.CreateCommand();
-                createCmd.CommandText = @"
-                    CREATE TABLE HABIT_LOG (
-                        log_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        habit_id INTEGER NOT NULL,
-                        log_date TEXT NOT NULL,
-                        value REAL,
-                        created_at TEXT,
-                        UNIQUE (habit_id, log_date)
-                    );";
-                createCmd.ExecuteNonQuery();
-            }
-        }
     }
 }
