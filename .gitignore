@@ -1,0 +1,14 @@
+# Gradle / Android Studio
+.gradle/
+build/
+app/build/
+.idea/
+*.iml
+local.properties
+
+# Logs and local temp files
+*.log
+.temp/
+captures/
+.externalNativeBuild/
+.cxx/

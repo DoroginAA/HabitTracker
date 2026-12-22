@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "802820363372",
+    "project_id": "habittracker-okei",
+    "storage_bucket": "habittracker-okei.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:802820363372:android:99ae82c1875148d4fb7449",
+        "android_client_info": {
+          "package_name": "ru.okei.habittracker"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBZXCV_xDhu3fZDZMbWnU_cICVI6ok_FBs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
